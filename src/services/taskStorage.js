@@ -2,66 +2,142 @@ import { sampleTasks } from '../data/sampleTasks';
 
 const STORAGE_KEY = 'student_task_manager_tasks';
 
-/**
- * Retrieve all tasks.
- * TODO: Implement LocalStorage persistence:
- * 1. Read JSON string from localStorage.getItem(STORAGE_KEY).
- * 2. Parse and return stored tasks if present.
- * 3. Seed LocalStorage with sampleTasks on first load if empty.
- */
+// Allowed priority values
+const VALID_PRIORITIES = ['High', 'Medium', 'Low'];
+
+// Get all tasks from LocalStorage
 export function getTasks() {
-  return sampleTasks;
+  const storedTasks = localStorage.getItem(STORAGE_KEY);
+
+  if (storedTasks === null) {
+    const initialTasks = sampleTasks.map((task) => ({
+      ...task,
+      priority: VALID_PRIORITIES.includes(task.priority)
+        ? task.priority
+        : 'Medium',
+    }));
+
+    saveTasks(initialTasks);
+    return initialTasks;
+  }
+
+  try {
+    const tasks = JSON.parse(storedTasks);
+
+    return tasks.map((task) => ({
+      ...task,
+      priority: VALID_PRIORITIES.includes(task.priority)
+        ? task.priority
+        : 'Medium',
+    }));
+  } catch (error) {
+    console.error('Error reading tasks:', error);
+    saveTasks(sampleTasks);
+    return sampleTasks;
+  }
 }
 
-/**
- * Persist the full task list to LocalStorage.
- * TODO: Save the serialized tasks array to localStorage under STORAGE_KEY.
- */
+// Save tasks to LocalStorage
 export function saveTasks(tasks) {
-  console.warn('TODO: saveTasks is not implemented yet.', { STORAGE_KEY, count: tasks?.length });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
 
-/**
- * Find a single task by ID.
- * TODO: Read from persisted tasks once LocalStorage integration is complete.
- */
+// Find a task using its ID
 export function getTaskById(taskId) {
   const tasks = getTasks();
+
   return tasks.find((task) => task.id === taskId) || null;
 }
 
-/**
- * Create a new task and persist it.
- * TODO: Generate a unique ID, set default status ('pending'), append to tasks, and call saveTasks().
- */
+// Create a new task
 export function createTask(taskInput) {
-  console.warn('TODO: createTask is not implemented yet.', taskInput);
-  return null;
+  const tasks = getTasks();
+
+  const newTask = {
+    ...taskInput,
+    id: crypto.randomUUID(),
+    status: 'pending',
+    priority: VALID_PRIORITIES.includes(taskInput.priority)
+      ? taskInput.priority
+      : 'Medium',
+    createdAt: new Date().toISOString(),
+  };
+
+  const updatedTasks = [...tasks, newTask];
+
+  saveTasks(updatedTasks);
+
+  return newTask;
 }
 
-/**
- * Update an existing task by ID.
- * TODO: Find task by ID, merge updated fields, save updated list, and return the updated task.
- */
+// Update an existing task
 export function updateTask(taskId, updates) {
-  console.warn('TODO: updateTask is not implemented yet.', { taskId, updates });
-  return null;
+  const tasks = getTasks();
+
+  let updatedTask = null;
+
+  const updatedTasks = tasks.map((task) => {
+    if (task.id === taskId) {
+      updatedTask = {
+        ...task,
+        ...updates,
+        priority: VALID_PRIORITIES.includes(updates.priority)
+          ? updates.priority
+          : updates.priority === undefined
+            ? task.priority
+            : 'Medium',
+      };
+
+      return updatedTask;
+    }
+
+    return task;
+  });
+
+  if (updatedTask) {
+    saveTasks(updatedTasks);
+  }
+
+  return updatedTask;
 }
 
-/**
- * Delete a task by ID.
- * TODO: Filter out the task with taskId and call saveTasks().
- */
+// Delete a task
 export function deleteTask(taskId) {
-  console.warn('TODO: deleteTask is not implemented yet.', taskId);
-  return false;
+  const tasks = getTasks();
+
+  const updatedTasks = tasks.filter((task) => task.id !== taskId);
+
+  if (updatedTasks.length === tasks.length) {
+    return false;
+  }
+
+  saveTasks(updatedTasks);
+
+  return true;
 }
 
-/**
- * Toggle task status between 'pending' and 'completed'.
- * TODO: Flip status for the matching taskId and persist the change.
- */
+// Change task status
 export function toggleTaskStatus(taskId) {
-  console.warn('TODO: toggleTaskStatus is not implemented yet.', taskId);
-  return null;
+  const tasks = getTasks();
+
+  let updatedTask = null;
+
+  const updatedTasks = tasks.map((task) => {
+    if (task.id === taskId) {
+      updatedTask = {
+        ...task,
+        status: task.status === 'completed' ? 'pending' : 'completed',
+      };
+
+      return updatedTask;
+    }
+
+    return task;
+  });
+
+  if (updatedTask) {
+    saveTasks(updatedTasks);
+  }
+
+  return updatedTask;
 }
