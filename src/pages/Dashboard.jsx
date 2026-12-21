@@ -24,8 +24,10 @@ function Dashboard() {
       ? 0
       : Math.round((completedTasksCount / totalTasksCount) * 100);
 
-  // Display recent tasks
-  const recentTasks = tasks.slice(0, 5);
+  // Display the 5 newest tasks
+  const recentTasks = [...tasks]
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .slice(0, 5);
 
   return (
     <div className="page-container dashboard-page">
@@ -46,25 +48,21 @@ function Dashboard() {
 
       {/* Statistics Section */}
       <div className="stats-grid">
-
         <StatCard
           label="Total Tasks"
           value={totalTasksCount}
           helperText="All tasks created"
         />
-
         <StatCard
           label="Pending Tasks"
           value={pendingTasksCount}
           helperText="Tasks waiting to be completed"
         />
-
         <StatCard
           label="Completed Tasks"
           value={completedTasksCount}
           helperText="Tasks successfully completed"
         />
-
       </div>
 
       {/* Progress Section */}
@@ -74,7 +72,14 @@ function Dashboard() {
           <span>{progressPercentage}% Completed</span>
         </div>
 
-        <div className="progress-bar">
+        <div
+          className="progress-bar"
+          role="progressbar"
+          aria-label="Task completion"
+          aria-valuenow={progressPercentage}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
           <div
             className="progress-fill"
             style={{ width: `${progressPercentage}%` }}
@@ -94,11 +99,6 @@ function Dashboard() {
           <Link to="/tasks" className="btn-basic">
             View All Tasks →
           </Link>
-
-          <Link to="/add-task" className="btn-basic">
-            + Create New Task
-          </Link>
-
           <Link to="/completed" className="btn-basic">
             ✓ View Completed Tasks
           </Link>
@@ -106,10 +106,13 @@ function Dashboard() {
       </div>
 
       {/* Recent Tasks */}
-      <TaskList
-        tasks={recentTasks}
-        title="Recent Tasks"
-      />
+      {totalTasksCount === 0 ? (
+        <p>
+          No tasks yet. <Link to="/add-task">Add your first task</Link>
+        </p>
+      ) : (
+        <TaskList tasks={recentTasks} title="Recent Tasks" />
+      )}
 
     </div>
   );
