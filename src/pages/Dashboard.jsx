@@ -2,59 +2,115 @@ import { Link } from 'react-router-dom';
 import StatCard from '../components/StatCard';
 import TaskList from '../components/TaskList';
 import { getTasks } from '../services/taskStorage';
+import './Dashboard.css';
 
 function Dashboard() {
   const tasks = getTasks();
 
-  // TODO: Compute total, pending, and completed counts dynamically from stored tasks
-  const totalTasksCount = 12;
-  const pendingTasksCount = 8;
-  const completedTasksCount = 4;
+  // Calculate task statistics
+  const totalTasksCount = tasks.length;
 
-  // Show a basic slice of tasks on the dashboard
+  const completedTasksCount = tasks.filter(
+    (task) => task.status === 'completed'
+  ).length;
+
+  const pendingTasksCount = tasks.filter(
+    (task) => task.status === 'pending'
+  ).length;
+
+  // Calculate completion percentage
+  const progressPercentage =
+    totalTasksCount === 0
+      ? 0
+      : Math.round((completedTasksCount / totalTasksCount) * 100);
+
+  // Display recent tasks
   const recentTasks = tasks.slice(0, 5);
 
   return (
-    <div className="page-container">
-      <h1>Dashboard</h1>
-      <p className="page-subtitle">
-        Early-stage overview of your student tasks and deadlines.
-      </p>
+    <div className="page-container dashboard-page">
 
+      {/* Welcome Section */}
+      <div className="dashboard-header">
+        <div>
+          <h1>Welcome to Your Dashboard!</h1>
+          <p className="page-subtitle">
+            Stay organised, manage your tasks and achieve your goals.
+          </p>
+        </div>
+
+        <Link to="/add-task" className="btn-primary">
+          + Add New Task
+        </Link>
+      </div>
+
+      {/* Statistics Section */}
       <div className="stats-grid">
+
         <StatCard
           label="Total Tasks"
           value={totalTasksCount}
-          helperText="TODO: Calculate dynamically"
+          helperText="All tasks created"
         />
+
         <StatCard
           label="Pending Tasks"
           value={pendingTasksCount}
-          helperText="TODO: Calculate dynamically"
+          helperText="Tasks waiting to be completed"
         />
+
         <StatCard
           label="Completed Tasks"
           value={completedTasksCount}
-          helperText="TODO: Calculate dynamically"
+          helperText="Tasks successfully completed"
         />
+
       </div>
 
+      {/* Progress Section */}
+      <div className="progress-section">
+        <div className="progress-header">
+          <h2>Task Progress</h2>
+          <span>{progressPercentage}% Completed</span>
+        </div>
+
+        <div className="progress-bar">
+          <div
+            className="progress-fill"
+            style={{ width: `${progressPercentage}%` }}
+          ></div>
+        </div>
+
+        <p>
+          You have completed {completedTasksCount} out of {totalTasksCount} tasks.
+        </p>
+      </div>
+
+      {/* Quick Navigation */}
       <div className="quick-nav">
-        <h2>Quick Navigation</h2>
+        <h2>Quick Actions</h2>
+
         <div className="quick-nav-links">
           <Link to="/tasks" className="btn-basic">
-            View All Tasks
+            View All Tasks →
           </Link>
+
           <Link to="/add-task" className="btn-basic">
-            Add New Task
+            + Create New Task
           </Link>
+
           <Link to="/completed" className="btn-basic">
-            View Completed Tasks
+            ✓ View Completed Tasks
           </Link>
         </div>
       </div>
 
-      <TaskList tasks={recentTasks} title="Recent Tasks (Sample Preview)" />
+      {/* Recent Tasks */}
+      <TaskList
+        tasks={recentTasks}
+        title="Recent Tasks"
+      />
+
     </div>
   );
 }
