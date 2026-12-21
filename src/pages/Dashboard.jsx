@@ -24,6 +24,19 @@ function Dashboard() {
       ? 0
       : Math.round((completedTasksCount / totalTasksCount) * 100);
 
+  // Calculate priority statistics
+  const highPriorityCount = tasks.filter(
+    (task) => task.priority === 'High'
+  ).length;
+
+  const mediumPriorityCount = tasks.filter(
+    (task) => task.priority === 'Medium'
+  ).length;
+
+  const lowPriorityCount = tasks.filter(
+    (task) => task.priority === 'Low'
+  ).length;
+
   // Display the 5 newest tasks
   const recentTasks = [...tasks]
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
@@ -46,7 +59,7 @@ function Dashboard() {
         </Link>
       </div>
 
-      {/* Statistics Section */}
+      {/* Productivity Statistics */}
       <div className="stats-grid">
         <StatCard
           label="Total Tasks"
@@ -63,6 +76,34 @@ function Dashboard() {
           value={completedTasksCount}
           helperText="Tasks successfully completed"
         />
+      </div>
+
+      {/* Priority Overview */}
+      <div className="priority-overview">
+        <h2>Priority Overview</h2>
+        <p className="page-subtitle">
+          Track your tasks according to their priority.
+        </p>
+
+        <div className="stats-grid">
+          <StatCard
+            label="High Priority"
+            value={highPriorityCount}
+            helperText="Important tasks"
+          />
+
+          <StatCard
+            label="Medium Priority"
+            value={mediumPriorityCount}
+            helperText="Moderately important tasks"
+          />
+
+          <StatCard
+            label="Low Priority"
+            value={lowPriorityCount}
+            helperText="Less urgent tasks"
+          />
+        </div>
       </div>
 
       {/* Progress Section */}
@@ -99,6 +140,7 @@ function Dashboard() {
           <Link to="/tasks" className="btn-basic">
             View All Tasks →
           </Link>
+
           <Link to="/completed" className="btn-basic">
             ✓ View Completed Tasks
           </Link>
