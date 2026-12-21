@@ -12,7 +12,26 @@ function AllTasks() {
   // TODO: Implement search filtering by task title/description using searchQuery
   // TODO: Implement category filtering using selectedCategory
   // TODO: Add proper empty state UI when search/filter returns no matching tasks
-  const displayedTasks = tasks;
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+const displayedTasks = tasks.filter((task) => {
+
+  const title = (task.title || '').toLowerCase();
+  const description = (task.description || '').toLowerCase();
+
+  // Search by title or description
+  const matchesSearch =
+    title.includes(normalizedQuery) ||
+    description.includes(normalizedQuery);
+
+  // Filter by category
+  const matchesCategory =
+    selectedCategory === 'All' ||
+    task.category === selectedCategory;
+
+  // Both conditions must match
+  return matchesSearch && matchesCategory;
+});
 
   return (
     <div className="page-container">
@@ -50,7 +69,10 @@ function AllTasks() {
         </div>
       </div>
 
-      <TaskList tasks={displayedTasks} />
+      <TaskList
+  tasks={displayedTasks}
+  emptyMessage="No tasks match your search or category. Try another keyword or choose All Categories."
+/>
     </div>
   );
 }
